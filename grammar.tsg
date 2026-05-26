@@ -1,0 +1,77 @@
+// xcompose grammar for tree-sitter (native DSL).
+// Translated from grammar.js.
+
+grammar {
+    language: "xcompose",
+    extras: [],
+    conflicts: [[result]],
+}
+
+rule compose {
+    repeat(seq(
+        optional(_space),
+        optional(choice(include, sequence, comment)),
+        regexp(r"\n"),
+    ))
+}
+
+rule include {
+    seq(
+        "include",
+        _space,
+        "\"",
+        choice("%L", seq(choice("%H", "%S"), text)),
+        "\"",
+        optional(_space),
+    )
+}
+
+rule sequence {
+    seq(
+        repeat1(seq(event, _space)),
+        ":",
+        _space,
+        result,
+        optional(_space),
+        optional(comment),
+    )
+}
+
+rule event {
+    seq(
+        optional(seq("!", _space)),
+        optional(choice(
+            repeat(seq(optional(seq("~", _space)), modifier, _space)),
+            seq("None", _space),
+        )),
+        "<", keysym, ">",
+    )
+}
+
+rule result {
+    choice(
+        string,
+        keysym,
+        seq(string, _space, keysym),
+    )
+}
+
+rule string {
+    seq("\"", choice(text, octal, hex), "\"")
+}
+
+rule modifier {
+    token(choice("Ctrl", "Lock", "Caps", "Shift", "Alt", "Meta"))
+}
+
+rule keysym { regexp(r"[A-Za-z0-9_]+") }
+
+rule text { repeat1(regexp(r#"[^"]|\\""#)) }
+
+rule octal { regexp(r"\\[0-9]{1,3}") }
+
+rule hex { regexp(r"\\0?x[0-9a-fA-F]{2,4}") }
+
+rule comment { regexp(r"#.*") }
+
+rule _space { regexp(r"[ \t]+") }
