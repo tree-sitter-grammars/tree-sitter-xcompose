@@ -1,8 +1,9 @@
-name: Publish
+name: Publish package
 
 on:
   push:
     tags: ["*"]
+  workflow_dispatch:
 
 concurrency:
   group: ${{github.workflow}}-${{github.ref}}
