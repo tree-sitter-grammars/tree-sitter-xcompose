@@ -1,6 +1,7 @@
 LANGUAGE_NAME := tree-sitter-xcompose
 HOMEPAGE_URL := https://github.com/tree-sitter-grammars/tree-sitter-xcompose
 VERSION := 0.4.0
+DESCRIPTION := XCompose grammar for tree-sitter
 
 # repository
 SRC_DIR := src
